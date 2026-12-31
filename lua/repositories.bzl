@@ -133,7 +133,8 @@ def _lua_toolchains_extension(mctx):
 
         http_archive(
             name = luajit_repository_name,
-            patch_args = ["-p", "1"],
+            # One argument, as Bazel needs a host patch binary for anything but -p<N>
+            patch_args = ["-p1"],
             **LUAJIT_VERSIONS[version]
         )
 
@@ -144,7 +145,7 @@ def _lua_toolchains_extension(mctx):
 
         http_archive(
             name = lua_repository_name,
-            patch_args = ["-p", "1"],
+            patch_args = ["-p1"],
             **LUA_VERSIONS[version]
         )
 

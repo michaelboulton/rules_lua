@@ -1,7 +1,21 @@
+add 'install' target and build without readline
+
 diff --git a/makefile b/makefile
 index d57ecbad..06e7de7e 100644
 --- a/makefile
 +++ b/makefile
+@@ -29,9 +29,9 @@ MYLIBS=
+
+
+ # enable Linux goodies
+-MYCFLAGS= $(LOCAL) -DLUA_USE_LINUX
++MYCFLAGS= $(LOCAL) -DLUA_USE_POSIX -DLUA_USE_DLOPEN
+ MYLDFLAGS= -Wl,-E
+-MYLIBS= -ldl -lreadline -lhistory -lncurses
++MYLIBS= -ldl
+
+
+
 @@ -58,7 +58,13 @@ ALL_T= $(CORE_T) $(LUA_T) $(LUAC_T)
  ALL_O= $(CORE_O) $(LUA_O) $(LUAC_O) $(AUX_O) $(LIB_O)
  ALL_A= $(CORE_T)

@@ -48,6 +48,12 @@ def compile_fennel(ctx, fennel_files, strip_prefix = ""):
 
     fennel_executable = fennel_toolchain.target_tool[DefaultInfo].files_to_run.executable
 
+    # target_tool is unset when a system lua is registered by path
+    if lua_toolchain.target_tool:
+        lua_path = lua_toolchain.target_tool[DefaultInfo].files_to_run.executable.path
+    else:
+        lua_path = lua_toolchain.target_tool_path
+
     for f in fennel_files:
         lua_output = lua_outputs[lua_name_from_fnl(f)]
         preprocessed_output = preprocessed_outputs[preprocessed_name_from_fnl(f)]
@@ -83,11 +89,12 @@ def compile_fennel(ctx, fennel_files, strip_prefix = ""):
                 extra_macro_paths="$extra_macro_paths --add-macro-path $(dirname $(dirname $m))/?.fnl"
             done
 
-            {fennel} \
+            {lua} {fennel} \
                 $extra_macro_paths \
                 --compile \
                 {preprocessed_output} > {lua_output}
             """.format(
+                lua = lua_path,
                 fennel = fennel_executable.path,
                 preprocessed_output = preprocessed_output.path,
                 lua_output = lua_output.path,

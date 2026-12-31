@@ -340,7 +340,7 @@
     },
     "//lua:repositories.bzl%lua_toolchains": {
       "general": {
-        "bzlTransitiveDigest": "eU07XJG7pd132an5DoVDAbFaymnncMGeRku7hlh0onE=",
+        "bzlTransitiveDigest": "CcVnh8NaszCwBg/sbzDx17eYL9iSZ1InbAtImzBCMSk=",
         "usagesDigest": "jZXjSeRQGcVdtuz2X4/7luuuSpJVFQyPBIWUEWBgFRA=",
         "recordedInputs": [
           "REPO_MAPPING:,bazel_tools bazel_tools"
@@ -350,8 +350,7 @@
             "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
             "attributes": {
               "patch_args": [
-                "-p",
-                "1"
+                "-p1"
               ],
               "build_file": "@@//lua:luajit-2.1-ROLLING.BUILD.bazel",
               "urls": [

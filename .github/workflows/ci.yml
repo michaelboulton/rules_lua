@@ -1,0 +1,81 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+
+  test:
+    name: test (${{ matrix.module }}, ${{ matrix.runner }}, bazel ${{ matrix.bazel }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each one is a separate Bazel module, and //... at the root does not include the others
+        module: [".", luaunit, busted, examples]
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+        # Keep in step with .bazelversion
+        bazel: ["9.3.1"]
+        lockfile_mode: [error]
+        include:
+          # The lock files are in the Bazel 9 format, so Bazel 8 has to ignore them
+          - module: examples
+            runner: ubuntu-26.04
+            bazel: "8.1.0"
+            lockfile_mode: "off"
+          - module: examples
+            runner: ubuntu-26.04-arm
+            bazel: "8.1.0"
+            lockfile_mode: "off"
+
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          module-root: ${{ matrix.module }}
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-${{ matrix.module }}-${{ matrix.bazel }}
+          repository-cache: true
+          cache-save: ${{ github.event_name != 'pull_request' }}
+          # Set here as the modules do not share a .bazelrc
+          bazelrc: |
+            common --announce_rc
+            common --color=yes
+            common --curses=no
+            common --lockfile_mode=${{ matrix.lockfile_mode }}
+            common --show_timestamps
+            build --keep_going
+            build --verbose_failures
+            test --test_output=errors
+
+      - name: Run tests
+        working-directory: ${{ matrix.module }}
+        run: bazel test //...
